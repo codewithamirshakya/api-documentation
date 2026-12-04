@@ -24,6 +24,12 @@ fn document() -> Value {
             &[],
         ),
         route(
+            &["PATCH"],
+            "/api/posts/{post}",
+            "app::http::handlers::posts::update",
+            &[],
+        ),
+        route(
             &["DELETE"],
             "/api/posts/{post}",
             "app::http::handlers::posts::destroy",
@@ -86,6 +92,22 @@ fn a_validated_json_body_is_documented_with_its_rules() {
     assert_eq!(
         store["responses"]["201"]["content"]["application/json"]["schema"],
         json!({ "$ref": "#/components/schemas/Post" })
+    );
+}
+
+#[test]
+fn sometimes_fields_may_be_left_out_of_a_body() {
+    let document = document();
+    let body = &document["components"]["schemas"]["UpdatePost"];
+
+    assert_eq!(body["required"], json!(["published"]));
+    assert_eq!(
+        body["properties"]["title"],
+        json!({ "type": "string", "maxLength": 255 })
+    );
+    assert_eq!(
+        body["properties"]["contact"],
+        json!({ "type": ["string", "null"], "format": "email" })
     );
 }
 

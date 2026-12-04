@@ -2,6 +2,13 @@
 
 OpenAPI 3.1 documentation for [Laravel for Rust](https://laravel.com/rust/docs) applications, with no annotations. It reads your route table and your handlers' source, and serves an interactive page with search and a request client that can upload files.
 
+[![crates.io](https://img.shields.io/crates/v/laravel-api-docs.svg)](https://crates.io/crates/laravel-api-docs)
+[![docs.rs](https://img.shields.io/docsrs/laravel-api-docs)](https://docs.rs/laravel-api-docs)
+
+![Browsing a todo list API's documentation and sending a request from it](docs/images/demo.gif)
+
+**Guides:** [Getting started](docs/getting-started.md) · [Writing documentable handlers](docs/documenting-handlers.md) · [The documentation page](docs/documentation-page.md) · [Configuration and exporting](docs/configuration.md)
+
 From each route's handler it documents:
 
 - **The request**: the body your handler validates (`Valid<T>`, `Json<T>`, `Form<T>`) with each field's `#[validate(..)]` rules (`required`, `max_length`, `email`, `one_of`, `min_items`, `mimes`, `max_kilobytes` and more). A struct with `UploadedFile` fields becomes a `multipart/form-data` upload. `Query<T>` and `Path<T>` become typed parameters.
@@ -11,13 +18,13 @@ From each route's handler it documents:
 
 ## Installation
 
-Add the crate. From crates.io, once it is published:
+Add the crate from crates.io:
 
 ```shell
 cargo add laravel-api-docs
 ```
 
-Or from Git:
+Or from Git, for unreleased changes:
 
 ```toml
 [dependencies]
@@ -45,6 +52,22 @@ fn main() -> ExitCode {
 ```
 
 Open `/docs/api` while `APP_ENV=local`. The document itself is at `/docs/api.json`.
+
+## Screenshots
+
+Each operation shows its parameters, request body and validation rules, with a code sample and an example response:
+
+![An operation with its query parameters and response](docs/images/scalar-operation.png)
+
+**Test Request** opens a request client that calls your running application:
+
+![The request client after listing the todos](docs/images/scalar-request-client.png)
+
+Set `API_DOCS_UI=stoplight` for Stoplight Elements instead:
+
+![The same API in Stoplight Elements](docs/images/stoplight.png)
+
+[The documentation page](docs/documentation-page.md) guide covers both pages.
 
 ## Configuration
 

@@ -1,4 +1,5 @@
 use laravel::prelude::*;
+use laravel::validation::Sometimes;
 
 use crate::models::Post;
 
@@ -10,6 +11,16 @@ pub struct StorePost {
     contact: Option<String>,
     #[validate(one_of("draft", "published"))]
     status: String,
+}
+
+#[laravel::input]
+pub struct UpdatePost {
+    #[validate(required, max_length(255))]
+    title: Sometimes<String>,
+    #[validate(email)]
+    contact: Sometimes<Option<String>>,
+    #[validate(required)]
+    published: bool,
 }
 
 #[laravel::input]
@@ -39,6 +50,11 @@ pub async fn store(Valid(input): Valid<StorePost>) -> laravel::Result<(StatusCod
 
 /// Shows a post.
 pub async fn show(Path(id): Path<u64>) -> Result<Json<Post>, PostMissing> {
+    todo!()
+}
+
+/// Updates a post.
+pub async fn update(Path(id): Path<u64>, Valid(input): Valid<UpdatePost>) -> Result<Json<Post>, PostMissing> {
     todo!()
 }
 

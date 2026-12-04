@@ -87,6 +87,8 @@ impl<'a> Schemas<'a> {
 
         let schema = match (name.as_str(), generics.as_slice()) {
             ("Option", [inner]) => return (nullable(self.of(module, inner, direction)), true),
+            // A request may leave a `Sometimes` field out, so it is never required; `Sometimes<Option<T>>` is also nullable.
+            ("Sometimes", [inner]) => return (self.of_optional(module, inner, direction).0, true),
             ("Box" | "Arc" | "Rc" | "Cow" | "Json" | "Valid", [.., inner]) => self.of(module, inner, direction),
             ("Vec" | "VecDeque" | "HashSet" | "BTreeSet" | "IndexSet", [inner]) => {
                 let mut schema = array_of(self.of(module, inner, direction));
@@ -698,15 +700,16 @@ pub fn peel(ty: &Type) -> &Type {
     }
 }
 
+/// The type inside any `Option` and `Sometimes` wrappers, such as `UploadedFile` in `Sometimes<Option<UploadedFile>>`.
 fn peel_option(ty: &Type) -> &Type {
     let ty = peel(ty);
 
     if let Type::Path(path) = ty
         && let Some(last) = path.path.segments.last()
-        && last.ident == "Option"
+        && (last.ident == "Option" || last.ident == "Sometimes")
         && let [inner] = generic_types(&last.arguments).as_slice()
     {
-        return peel(inner);
+        return peel_option(inner);
     }
 
     ty
